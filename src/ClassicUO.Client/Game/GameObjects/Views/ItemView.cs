@@ -134,6 +134,24 @@ namespace ClassicUO.Game.GameObjects
 
             hueVec = ShaderHueTranslator.GetHueVector(hue, partial, alpha);
 
+            if (OnGround)
+            {
+                ushort artGraphic = graphic;
+                ref UOFileIndex artIndex = ref Client.Game.UO.FileManager.Arts.File.GetValidRefEntry(artGraphic + 0x4000);
+                artGraphic = (ushort)(artGraphic + artIndex.AnimOffset);
+                ref readonly var artInfo = ref Client.Game.UO.Arts.GetArt(artGraphic);
+
+                if (artInfo.Texture != null)
+                {
+                    int southExtent = (artInfo.UV.Width >> 1) - 22;
+
+                    if (southExtent > 0)
+                    {
+                        depth += southExtent / 22f;
+                    }
+                }
+            }
+
             if (!IsMulti && !IsCoin && Amount > 1 && ItemData.IsStackable)
             {
                 DrawStaticAnimated(batcher, graphic, posX - 5, posY - 5, hueVec, false, depth);
